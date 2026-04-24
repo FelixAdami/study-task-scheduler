@@ -1,0 +1,27 @@
+body {
+  background: #f8f9fa;
+}
+
+.auth-card {
+  max-width: 400px;
+  border: none;
+  border-radius: 16px;
+}
+
+.btn {
+  border-radius: 10px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #6c757d;
+  z-index: 10;
+}
+
+.password-toggle:hover {
+  color: #212529;
+}
