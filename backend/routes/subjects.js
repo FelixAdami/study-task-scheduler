@@ -1,0 +1,53 @@
+const router = require('express').Router();
+const Subject = require('../dbmodels/Subject');
+
+// GET ALL PROJECTS (for a user)
+router.get('/get', async (req, res) => {
+    const { userId } = req.query;
+    try {
+        const subjects = await Subject.find({ userId });
+        res.json(subjects);
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+// CREATE PROJECT
+router.post('/create', async (req, res) => {
+    const { userId, name, description, image, color } = req.body;
+    try {
+        const subject = await Subject.create({ userId, name, description, image, color });
+        res.status(201).json(subject);
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+// MODIFY PROJECT
+router.put('/modify/:id', async (req, res) => {
+    const { name, description, image, color } = req.body;
+    try {
+        const subject = await Subject.findByIdAndUpdate(
+            req.params.id,
+            { name, description, image, color },
+            { new: true }
+        );
+        if (!subject) return res.status(404).json({ message: 'Subject not found' });
+        res.json(subject);
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+// DELETE PROJECT
+router.delete('/delete/:id', async (req, res) => {
+    try {
+        const subject = await Subject.findByIdAndDelete(req.params.id);
+        if (!subject) return res.status(404).json({ message: 'Subject not found' });
+        res.json({ message: 'Subject deleted' });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+module.exports = router;
