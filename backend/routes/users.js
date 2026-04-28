@@ -1,0 +1,61 @@
+const router = require('express').Router();
+const User = require('../dbmodels/User');
+const bcrypt = require('bcrypt');
+
+// LOGIN
+router.post('/login', async (req, res) => {
+    const { email, password } = req.body;
+    try {
+        const user = await User.findOne({ email });
+        if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+
+        const match = await bcrypt.compare(password, user.password);
+        if (!match) return res.status(401).json({ message: 'Invalid credentials' });
+
+        res.json({ message: 'Login successful', userId: user._id, username: user.username });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+// CREATE USER
+router.post('/register', async (req, res) => {
+    const { email, username, password } = req.body;
+    try {
+        const hashed = await bcrypt.hash(password, 10);
+        const user = await User.create({ email, username, password: hashed });
+        res.status(201).json({ message: 'User created', userId: user._id });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+// MODIFY USER
+router.put('/edit/:id', async (req, res) => {
+    const { email, username, password } = req.body;
+    try {
+        const updates = { email, username };
+        if (password) updates.password = await bcrypt.hash(password, 10);
+
+        const user = await User.findByIdAndUpdate(req.params.id, updates, { new: true });
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        res.json({ message: 'User updated', user });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+// DELETE USER
+router.delete('/delete/:id', async (req, res) => {
+    try {
+        const user = await User.findByIdAndDelete(req.params.id);
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        res.json({ message: 'User deleted' });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error', error: err.message });
+    }
+});
+
+module.exports = router;
