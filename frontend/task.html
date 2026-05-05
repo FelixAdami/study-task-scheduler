@@ -1,0 +1,100 @@
+<div class="card shadow-sm h-100" style="border: none; border-radius: 12px;">
+  <div class="card-body">
+    <h5 class="mb-4" style="color: #667eea; font-weight: 600;"><i class="bi bi-check-circle"></i> Tasks</h5>
+
+    <!-- Task form -->
+    <div class="card mb-4" style="border: none; background: #f8f9fa;">
+    <div class="card-body">
+
+      <h5>Add / Edit Task</h5>
+
+      <form id="taskForm">
+
+        <div class="mb-3">
+          <label class="form-label">Title *</label>
+          <input id="taskTitle" type="text" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea id="taskDescription" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Subject</label>
+          <select id="taskSubject" class="form-select">
+            <option value="">No subject</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Due date</label>
+          <input id="taskDueDate" type="date" class="form-control">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Priority</label>
+          <select id="taskPriority" class="form-select">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Images (comma separated)</label>
+          <input
+            id="taskImages"
+            class="form-control"
+            placeholder="image1.jpg, image2.png"
+          >
+        </div>
+
+        <input type="hidden" id="taskId">
+
+        <button type="submit" class="btn btn-primary">Save Task</button>
+        <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+
+      </form>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4" style="border: none; background: #f8f9fa;">
+    <div class="card-body">
+      <h5>Filters</h5>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <select id="filterSubject" class="form-select">
+            <option value="">All subjects</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <select id="filterStatus" class="form-select">
+            <option value="">All tasks</option>
+            <option value="open">Open</option>
+            <option value="done">Completed</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <select id="filterPriority" class="form-select">
+            <option value="">All priorities</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Task list -->
+    <div style="max-height: 500px; overflow-y: auto;">
+      <div id="taskList"></div>
+    </div>
+  </div>
+</div>
+
+</div>

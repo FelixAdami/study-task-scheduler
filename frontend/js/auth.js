@@ -40,26 +40,41 @@ if (toggleRegisterConfirmPassword) {
 }
 
 if (loginForm) {
-  loginForm.addEventListener("submit", function (event) {
+  loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value.trim();
-    const rememberMe = document.getElementById("rememberMe").checked;
-    const loginMessage = document.getElementById("loginMessage");
+    const message = document.getElementById("loginMessage");
 
-    loginMessage.className = "text-danger small mb-3";
-    loginMessage.textContent = "";
+    message.className = "text-danger small mb-3";
+    message.textContent = "";
 
-    if (email === "" || password === "") {
-      loginMessage.textContent = "Please fill in all fields.";
+    if (!email || !password) {
+      message.textContent = "Please fill in all fields.";
       return;
     }
 
-    loginMessage.className = "text-success small mb-3";
-    loginMessage.textContent = "Login form is valid.";
+    try {
+      const response = await fetch("/api/users/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
 
-    console.log("Login Data:", { email, password, rememberMe });
+      const data = await response.json(); 
+
+      if (!response.ok) {
+        message.textContent = data.message || "Login failed.";
+        return;
+      }
+
+      window.location.href = `/dashboard?userId=${data.userId}`;
+
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Server error. Please try again.";
+    }
   });
 }
 
