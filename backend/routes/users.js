@@ -12,6 +12,8 @@ router.post('/login', async (req, res) => {
         const match = await bcrypt.compare(password, user.password);
         if (!match) return res.status(401).json({ message: 'Invalid credentials' });
 
+        req.session.userId = user._id;
+
         res.json({ message: 'Login successful', userId: user._id, username: user.username });
     } catch (err) {
         res.status(500).json({ message: 'Server error', error: err.message });
@@ -72,5 +74,19 @@ router.get("/details/:id", async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 });
+
+router.post("/logout", (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).json({ message: "Logout failed" });
+    }
+
+    res.clearCookie("connect.sid");
+
+    res.json({ message: "Logout successful" });
+  });
+});
+
+
 
 module.exports = router;
