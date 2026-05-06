@@ -63,6 +63,7 @@ if (loginForm) {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           email,
           password,
@@ -84,7 +85,7 @@ if (loginForm) {
       loginMessage.className = "text-success small mb-3";
       loginMessage.textContent = "Login successful.";
 
-      window.location.href = "subjects.html";
+      window.location.href = "dashboard.html";
     } catch (error) {
       console.error(error);
       loginMessage.textContent = "Could not connect to the server.";

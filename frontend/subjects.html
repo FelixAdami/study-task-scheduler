@@ -165,10 +165,21 @@
     <script>
       const logoutBtn = document.getElementById("logoutBtn");
 
-      logoutBtn.addEventListener("click", () => {
-        localStorage.clear();
-        window.location.href = "login.html";
+      logoutBtn.addEventListener("click", async () => {
+        try {
+          await fetch("http://localhost:3000/api/users/logout", {
+            method: "POST",
+            credentials: "include",
+          });
+
+          localStorage.clear();
+
+          window.location.href = "login.html";
+        } catch (error) {
+          console.error("Logout failed:", error);
+        }
       });
+      
     </script>
 
     <script src="js/subjects.js"></script>
