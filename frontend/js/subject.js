@@ -50,7 +50,6 @@ async function addSubject() {
     userId,
     name,
     description: subjectDescription.value,
-    image: subjectImage.value,
     color: subjectColor.value
   };
 
@@ -147,7 +146,6 @@ async function deleteSubject(id) {
 function clearForm() {
   subjectName.value = '';
   subjectDescription.value = '';
-  subjectImage.value = '';
 }
 
 // Expose loader for dashboard bootstrap

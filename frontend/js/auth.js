@@ -85,7 +85,7 @@ if (loginForm) {
       loginMessage.className = "text-success small mb-3";
       loginMessage.textContent = "Login successful.";
 
-      window.location.href = "dashboard.html";
+      window.location.href = `dashboard.html?userId=${data.userId}`;
     } catch (error) {
       console.error(error);
       loginMessage.textContent = "Could not connect to the server.";

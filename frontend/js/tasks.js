@@ -69,11 +69,7 @@ async function submitTask(event) {
     description: taskDescription.value.trim(),
     subjectId: taskSubject.value || undefined,
     dueDate: taskDueDate.value || undefined,
-    priority: taskPriority.value,
-    images: taskImages.value
-      .split(',')
-      .map(s => s.trim())
-      .filter(Boolean)
+    priority: taskPriority.value
   };
 
   if (!data.title) {
