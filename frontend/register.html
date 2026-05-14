@@ -22,75 +22,92 @@
     <div
       class="container min-vh-100 d-flex justify-content-center align-items-center"
     >
-      <div class="card shadow p-4 w-100 auth-card">
-        <h2 class="text-center mb-4">Register</h2>
+      <div class="card shadow w-100 auth-card">
+        <div class="top-bar"></div>
 
-        <form id="registerForm">
-          <div class="mb-3">
-            <label for="registerName" class="form-label">Full Name</label>
-            <input
-              type="text"
-              class="form-control"
-              id="registerName"
-              placeholder="Enter your full name"
-            />
-          </div>
+        <div class="auth-content">
+          <h2 class="text-center mb-4">Register</h2>
 
-          <div class="mb-3">
-            <label for="registerEmail" class="form-label">Email</label>
-            <input
-              type="email"
-              class="form-control"
-              id="registerEmail"
-              placeholder="Enter your email"
-            />
-          </div>
+          <form id="registerForm">
+            <div class="mb-3">
+              <label for="registerName" class="form-label">
+                Username
+              </label>
 
-          <div class="mb-3">
-            <label for="registerPassword" class="form-label">Password</label>
-            <div class="position-relative">
               <input
-                type="password"
-                class="form-control pe-5"
-                id="registerPassword"
-                placeholder="Create password"
+                type="text"
+                class="form-control"
+                id="registerName"
+                placeholder="Enter your username"
               />
-              <i
-                class="bi bi-eye password-toggle"
-                id="toggleRegisterPassword"
-              ></i>
             </div>
-          </div>
 
-          <div class="mb-4">
-            <label for="registerConfirmPassword" class="form-label">
-              Confirm Password
-            </label>
-            <div class="position-relative">
+            <div class="mb-3">
+              <label for="registerEmail" class="form-label">Email</label>
+
               <input
-                type="password"
-                class="form-control pe-5"
-                id="registerConfirmPassword"
-                placeholder="Repeat password"
+                type="email"
+                class="form-control"
+                id="registerEmail"
+                placeholder="Enter your email"
               />
-              <i
-                class="bi bi-eye password-toggle"
-                id="toggleRegisterConfirmPassword"
-              ></i>
             </div>
-          </div>
 
-          <div id="registerMessage" class="text-danger small mb-3"></div>
+            <div class="mb-3">
+              <label for="registerPassword" class="form-label">
+                Password
+              </label>
 
-          <button type="submit" class="btn btn-success w-100">
-            Create Account
-          </button>
-        </form>
+              <div class="position-relative">
+                <input
+                  type="password"
+                  class="form-control pe-5"
+                  id="registerPassword"
+                  placeholder="Enter your password"
+                />
 
-        <p class="text-center mt-3 mb-0">
-          Already have an account?
-          <a href="login.html">Login</a>
-        </p>
+                <i
+                  class="bi bi-eye password-toggle"
+                  id="toggleRegisterPassword"
+                ></i>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label
+                for="registerConfirmPassword"
+                class="form-label"
+              >
+                Confirm Password
+              </label>
+
+              <div class="position-relative">
+                <input
+                  type="password"
+                  class="form-control pe-5"
+                  id="registerConfirmPassword"
+                  placeholder="Confirm your password"
+                />
+
+                <i
+                  class="bi bi-eye password-toggle"
+                  id="toggleRegisterConfirmPassword"
+                ></i>
+              </div>
+            </div>
+
+            <div id="registerMessage" class="text-danger small mb-3"></div>
+
+            <button type="submit" class="btn btn-primary w-100">
+              Register
+            </button>
+          </form>
+
+          <p class="text-center mt-3 mb-0">
+            Already have an account?
+            <a href="login.html">Login</a>
+          </p>
+        </div>
       </div>
     </div>
 

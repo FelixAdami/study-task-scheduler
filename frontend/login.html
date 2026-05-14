@@ -22,49 +22,68 @@
     <div
       class="container min-vh-100 d-flex justify-content-center align-items-center"
     >
-      <div class="card shadow p-4 w-100 auth-card">
-        <h2 class="text-center mb-4">Login</h2>
+      <div class="card shadow w-100 auth-card">
+        <div class="top-bar"></div>
 
-        <form id="loginForm">
-          <div class="mb-3">
-            <label for="loginEmail" class="form-label">Email</label>
-            <input
-              type="email"
-              class="form-control"
-              id="loginEmail"
-              placeholder="Enter your email"
-            />
-          </div>
+        <div class="auth-content">
+          <h2 class="text-center mb-4">Login</h2>
 
-          <div class="mb-3">
-            <label for="loginPassword" class="form-label">Password</label>
-            <div class="position-relative">
+          <form id="loginForm">
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label">Email</label>
+
               <input
-                type="password"
-                class="form-control pe-5"
-                id="loginPassword"
-                placeholder="Enter your password"
+                type="email"
+                class="form-control"
+                id="loginEmail"
+                placeholder="Enter your email"
               />
-              <i class="bi bi-eye password-toggle" id="toggleLoginPassword"></i>
             </div>
-          </div>
 
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" id="rememberMe" />
-            <label class="form-check-label" for="rememberMe">
-              Remember me
-            </label>
-          </div>
+            <div class="mb-3">
+              <label for="loginPassword" class="form-label">
+                Password
+              </label>
 
-          <div id="loginMessage" class="text-danger small mb-3"></div>
+              <div class="position-relative">
+                <input
+                  type="password"
+                  class="form-control pe-5"
+                  id="loginPassword"
+                  placeholder="Enter your password"
+                />
 
-          <button type="submit" class="btn btn-primary w-100">Sign In</button>
-        </form>
+                <i
+                  class="bi bi-eye password-toggle"
+                  id="toggleLoginPassword"
+                ></i>
+              </div>
+            </div>
 
-        <p class="text-center mt-3 mb-0">
-          No account?
-          <a href="register.html">Register</a>
-        </p>
+            <div class="form-check mb-3">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="rememberMe"
+              />
+
+              <label class="form-check-label" for="rememberMe">
+                Remember me
+              </label>
+            </div>
+
+            <div id="loginMessage" class="text-danger small mb-3"></div>
+
+            <button type="submit" class="btn btn-primary w-100">
+              Sign In
+            </button>
+          </form>
+
+          <p class="text-center mt-3 mb-0">
+            No account?
+            <a href="register.html">Register</a>
+          </p>
+        </div>
       </div>
     </div>
 

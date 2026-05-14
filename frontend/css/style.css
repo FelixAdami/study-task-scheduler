@@ -2,14 +2,38 @@ body {
   background: #f8f9fa;
 }
 
+:root {
+  --primary-green: #1D9E75;
+}
+
 .auth-card {
   max-width: 400px;
   border: none;
   border-radius: 16px;
+  overflow: hidden;
 }
 
-.btn {
+.auth-content {
+  padding: 24px;
+}
+
+.top-bar {
+  height: 8px;
+  background-color: var(--primary-green);
+}
+
+.auth-card .btn {
   border-radius: 10px;
+}
+
+.auth-card .btn-primary {
+  background-color: var(--primary-green);
+  border-color: var(--primary-green);
+}
+
+.auth-card .btn-primary:hover {
+  background-color: #167a5b;
+  border-color: #167a5b;
 }
 
 .password-toggle {
