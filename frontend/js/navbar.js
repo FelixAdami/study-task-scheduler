@@ -15,7 +15,7 @@ function initNavbar() {
 
   setNavLink('navHomepage', `/homepage.html${userQuery}`, currentPage === 'homepage.html');
   setNavLink('navHomepage2', `/homepage.html${userQuery}`, currentPage === 'homepage.html');
-  setNavLink('navDashboard', `/dashboard.html${userQuery}`, currentPage === 'dashboard.html');
+  setNavLink('navDashboard', `/dashboardtest.html${userQuery}`, currentPage === 'dashboard.html');
   setNavLink('navTasks', `/task.html${userQuery}`, currentPage === 'task.html');
   setNavLink('navSubjects', `/subject.html${userQuery}`, currentPage === 'subject.html');
 }
