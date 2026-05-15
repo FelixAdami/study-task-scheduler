@@ -10,11 +10,22 @@ async function loadNavbar() {
 }
 
 function initNavbar() {
-  if (!USER_ID) return;
+  const userQuery = USER_ID ? `?userId=${USER_ID}` : '';
+  const currentPage = window.location.pathname.split('/').pop();
 
-  document.getElementById('navDashboard').href = `/dashboard.html?userId=${USER_ID}`;
-  document.getElementById('navTasks').href = `/task.html?userId=${USER_ID}`;
-  document.getElementById('navSubjects').href = `/subject.html?userId=${USER_ID}`;
+  setNavLink('navHomepage', `/homepage.html${userQuery}`, currentPage === 'homepage.html');
+  setNavLink('navHomepage2', `/homepage.html${userQuery}`, currentPage === 'homepage.html');
+  setNavLink('navDashboard', `/dashboard.html${userQuery}`, currentPage === 'dashboard.html');
+  setNavLink('navTasks', `/task.html${userQuery}`, currentPage === 'task.html');
+  setNavLink('navSubjects', `/subject.html${userQuery}`, currentPage === 'subject.html');
+}
+
+function setNavLink(id, href, isActive) {
+  const link = document.getElementById(id);
+  if (!link) return;
+
+  link.href = href;
+  link.classList.toggle('active', isActive);
 }
 
 async function logout() {

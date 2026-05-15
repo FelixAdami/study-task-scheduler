@@ -98,7 +98,7 @@ function renderSubjects() {
 
           <!-- Actions -->
           <button
-            class="btn btn-sm btn-danger"
+            class="btn btn-sm btn-clean-danger"
             onclick="deleteSubject('${subject._id}')"
           >
             Delete

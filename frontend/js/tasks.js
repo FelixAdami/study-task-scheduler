@@ -126,12 +126,12 @@ function renderTasks() {
           ${renderImages(task.images)}
 
           <div class="mt-2">
-            <button class="btn btn-sm btn-success"
+            <button class="btn btn-sm btn-clean-primary"
               onclick="toggleDone('${task._id}', ${!task.completed})">
-              ${task.completed ? 'Undo' : 'Done'}
+              ${task.completed ? 'Open' : 'Completed'}
             </button>
 
-            <button class="btn btn-sm btn-danger"
+            <button class="btn btn-sm btn-clean-danger"
               onclick="deleteTask('${task._id}')">
               Delete
             </button>
