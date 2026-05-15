@@ -37,6 +37,10 @@ router.put('/modify/:id', async (req, res) => {
         );
 
         if (!subject) return res.status(404).json({ message: 'Subject not found' });
+        else{
+            await mongoose.model('Task').deleteMany({ subjectId: subject._id });
+            await mongoose.model('TaskItem').deleteMany({ subjectId: subject._id });
+        }
 
         res.json(subject);
     } catch (err) {
@@ -49,9 +53,13 @@ router.delete('/delete/:id', async (req, res) => {
     try {
         const subject = await Subject.findByIdAndDelete(req.params.id);
 
-        if (!subject) return res.status(404).json({ message: 'Subject not found' });
-
-        res.json({ message: 'Subject deleted' });
+        if (!subject) 
+            return res.status(404).json({ message: 'Subject not found' });
+        else{
+            await mongoose.model('Task').deleteMany({ userId: user._id });
+            await mongoose.model('TaskItem').deleteMany({ userId: user._id });
+            res.json({ message: 'Subject deleted' });
+        }
     } catch (err) {
         res.status(500).json({ message: 'Server error', error: err.message });
     }

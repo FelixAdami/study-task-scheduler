@@ -53,8 +53,12 @@ router.delete('/delete/:id', async (req, res) => {
     try {
         const user = await User.findByIdAndDelete(req.params.id);
         if (!user) return res.status(404).json({ message: 'User not found' });
-
-        res.json({ message: 'User deleted' });
+        else {
+            await mongoose.model('Subject').deleteMany({ userId: user._id });
+            await mongoose.model('Task').deleteMany({ userId: user._id });
+            await mongoose.model('TaskItem').deleteMany({ userId: user._id });
+            res.json({ message: 'User deleted' });
+        }
     } catch (err) {
         res.status(500).json({ message: 'Server error', error: err.message });
     }

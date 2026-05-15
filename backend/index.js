@@ -48,5 +48,6 @@ mongoose.connect(process.env.MONGODB_URI)
 app.use('/api/users',    require('./routes/users'));
 app.use('/api/subjects', require('./routes/subjects'));
 app.use('/api/tasks',    require('./routes/tasks'));
+app.use('/api/taskitems', require('./routes/taskItem'));
 
 app.listen(3000, () => console.log('Server running on port 3000'));
