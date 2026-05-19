@@ -107,7 +107,7 @@
     window.USER_ID = new URLSearchParams(window.location.search).get('userId');
 
     if (window.USER_ID) {
-      document.getElementById('homepageDashboardLink').href = `/dashboard.html?userId=${window.USER_ID}`;
+      document.getElementById('homepageDashboardLink').href = `/dashboardtest.html?userId=${window.USER_ID}`;
       document.getElementById('homepageTasksLink').href = `/task.html?userId=${window.USER_ID}`;
     }
   </script>
