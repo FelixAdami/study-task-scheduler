@@ -13,11 +13,11 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: var(--accent);
+  background: #1D9E75;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
-.task-card:hover { transform: translateY(-3px); border-color: #ccc; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.task-card:hover::before { opacity: 1; background: #1D9E75; }
 .task-card:hover::before { opacity: 1; }
 .subject-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
 .subject-dot { width: 6px; height: 6px; border-radius: 50%; }
@@ -73,4 +73,14 @@
 
 .weekday-header.today .day-date {
   color: rgba(255, 255, 255, 0.75);
+}
+
+/* fix for scaling problems on tablets text was often cut off! */
+@media (min-width: 600px) and (max-width: 900px) {
+  .task-card {
+    transform: scale(0.65);
+    transform-origin: top left;
+    width: 122%; 
+    margin-bottom: -12px !important;
+  }
 }

@@ -9,8 +9,10 @@ const tasks = {
     images: ["https://via.placeholder.com/300"]
   }};
 
+const userId = new URLSearchParams(window.location.search).get('userId');
 
 
+// code for popup logic
 document.addEventListener('click', (e) => {
   const card = e.target.closest('.task-card');
   if (!card) return;
@@ -67,3 +69,137 @@ document.addEventListener('click', (e) => {
     }
   });
 })();
+
+//-----------------------------------------
+// Load the data for the dashboard
+//-----------------------------------------
+
+// js/dashboardTaskItems.js
+
+function getCurrentWeekRange() {
+  const today  = new Date();
+  const day    = today.getDay();
+  const monday = new Date(today);
+  const sunday = new Date(today);
+
+  monday.setDate(today.getDate() - (day === 0 ? 6 : day - 1));
+  monday.setHours(0, 0, 0, 0);
+  sunday.setDate(monday.getDate() + 6);
+  sunday.setHours(23, 59, 59, 999);
+
+  return { monday, sunday };
+}
+
+function filterCurrentWeek(taskItems) {
+  const { monday, sunday } = getCurrentWeekRange();
+  return taskItems.filter(item => {
+    const d = new Date(item.date);
+    return d >= monday && d <= sunday;
+  });
+}
+
+function buildTaskMap(tasks) {
+  const map = {};
+  tasks.forEach(t => map[t._id.toString()] = t);
+  return map;
+}
+
+// get?userId=6a08c89ec9e338a99f3d34cc
+async function loadTaskItemsFromUser() {
+  const res = await fetch(`/api/taskitems/get?userId=${userId}`);
+  console.log(userId);
+  if (!res.ok) throw new Error('Failed to load task items');
+  return res.json();
+}
+
+async function loadTasksFromUser() {
+  const res = await fetch(`/api/tasks/get?userId=${userId}`);
+  if (!res.ok) throw new Error('Failed to load tasks');
+  return res.json();
+}
+
+async function createListOfTaskCards() {
+  const taskItems = await loadTaskItemsFromUser();
+  const tasks     = await loadTasksFromUser();
+
+  console.log('taskItems count:', taskItems.length);
+  console.log('tasks count:', tasks.length);
+  console.log('first taskItem:', taskItems[0]);
+  console.log('first task:', tasks[0]);
+
+  const taskMap  = buildTaskMap(tasks);
+  const thisWeek = filterCurrentWeek(taskItems);
+
+  console.log('thisWeek count:', thisWeek.length);
+  console.log('taskMap keys:', Object.keys(taskMap));
+  console.log('looking up:', thisWeek[0]?.taskId);
+
+  return thisWeek.map(item => {
+    const task = taskMap[item.taskId?.toString()];
+    console.log('task found:', task);
+    return new TaskCard(task, item);
+  });
+}
+
+function renderColumn(dayName, cards) {
+  const col = document.getElementById(dayName);
+  if (!col) return;
+
+  if (cards.length === 0) {
+    col.innerHTML = '<p class="text-muted ps-2" style="font-size:13px;">No tasks</p>';
+    return;
+  }
+
+  col.innerHTML = cards.map(card => card.convertCardDataToHTML()).join('');
+}
+
+function renderDashboard(cards) {
+  const days = {
+    monday: [], tuesday: [], wednesday: [], thursday: [], friday: []
+  };
+
+  cards.forEach(card => {
+    const day = new Date(card.date)
+      .toLocaleDateString('en-US', { weekday: 'long' })
+      .toLowerCase();
+    if (days[day] !== undefined) days[day].push(card);
+  });
+
+  Object.keys(days).forEach(day => renderColumn(day, days[day]));
+
+  // attach modal click listeners
+  const map = {};
+  cards.forEach(card => map[card._id] = card);
+
+  document.querySelectorAll('.task-card').forEach(el => {
+    el.addEventListener('click', () => {
+      const card = map[el.dataset.id];
+      if (!card) return;
+
+      document.getElementById('modalTitle').textContent       = card.title;
+      document.getElementById('modalSubject').textContent     = card.subjectName;
+      document.getElementById('modalDueDate').textContent     = card.dueDateLabel;
+      document.getElementById('modalPriority').textContent    = card.priority;
+      document.getElementById('modalCompleted').textContent   = card.completed ? 'Completed' : 'In progress';
+      document.getElementById('modalDescription').textContent = card.note;
+
+      new bootstrap.Modal(document.getElementById('taskModal')).show();
+    });
+  });
+}
+
+// trigger on page load
+async function init() {
+  try {
+    console.log("Test1");
+    const cards = await createListOfTaskCards();
+    console.log("Test2");
+    renderDashboard(cards);
+    console.log("Test3");
+  } catch (err) {
+    console.error('Dashboard failed to load', err);
+  }
+}
+
+init();
+
