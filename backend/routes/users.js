@@ -1,6 +1,8 @@
 const router = require('express').Router();
+const mongoose = require('mongoose');
 const User = require('../dbmodels/User');
 const bcrypt = require('bcrypt');
+const { requireAuthApi, requireOwnUser } = require('../middleware/auth');
 
 // LOGIN
 router.post('/login', async (req, res) => {
@@ -12,9 +14,15 @@ router.post('/login', async (req, res) => {
         const match = await bcrypt.compare(password, user.password);
         if (!match) return res.status(401).json({ message: 'Invalid credentials' });
 
-        req.session.userId = user._id;
+        req.session.regenerate((sessionErr) => {
+            if (sessionErr) {
+                return res.status(500).json({ message: 'Server error', error: sessionErr.message });
+            }
 
-        res.json({ message: 'Login successful', userId: user._id, username: user.username });
+            req.session.userId = user._id;
+
+            res.json({ message: 'Login successful', userId: user._id, username: user.username });
+        });
     } catch (err) {
         res.status(500).json({ message: 'Server error', error: err.message });
     }
@@ -33,7 +41,7 @@ router.post('/register', async (req, res) => {
 });
 
 // MODIFY USER
-router.put('/edit/:id', async (req, res) => {
+router.put('/edit/:id', requireAuthApi, requireOwnUser, async (req, res) => {
     const { email, username, password } = req.body;
     try {
         const updates = { email, username };
@@ -49,7 +57,7 @@ router.put('/edit/:id', async (req, res) => {
 });
 
 // DELETE USER
-router.delete('/delete/:id', async (req, res) => {
+router.delete('/delete/:id', requireAuthApi, requireOwnUser, async (req, res) => {
     try {
         const user = await User.findByIdAndDelete(req.params.id);
         if (!user) return res.status(404).json({ message: 'User not found' });
@@ -65,7 +73,7 @@ router.delete('/delete/:id', async (req, res) => {
 });
 
 // GET USER BY ID
-router.get("/details/:id", async (req, res) => {
+router.get("/details/:id", requireAuthApi, requireOwnUser, async (req, res) => {
   try {
     const user = await User.findById(req.params.id).select("username email");
 
@@ -79,7 +87,7 @@ router.get("/details/:id", async (req, res) => {
   }
 });
 
-router.post("/logout", (req, res) => {
+router.post("/logout", requireAuthApi, (req, res) => {
   req.session.destroy((err) => {
     if (err) {
       return res.status(500).json({ message: "Logout failed" });

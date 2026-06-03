@@ -9,6 +9,7 @@ const cors       = require('cors');
 const session    = require('express-session');
 const MongoStore = require('connect-mongo');
 const path       = require('path');
+const { requireAuthPage } = require('./middleware/auth');
 
 const app = express();
 
@@ -23,20 +24,6 @@ app.use(cors({
   ],
   credentials: true
 }));
-
-app.use(express.static(path.join(__dirname, '../frontend')));
-
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/login.html'));
-});
-
-app.get('/dashboard', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dashboard.html'));
-});
-
-app.get('/task', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/task.html'));
-});
 
 async function startServer() {
   try {
@@ -57,7 +44,41 @@ async function startServer() {
       }
     }));
 
+    const protectedPages = new Set([
+      '/dashboard',
+      '/dashboard.html',
+      '/dashboardtest.html',
+      '/homepage.html',
+      '/subject.html',
+      '/task',
+      '/task.html',
+      '/user-index.html'
+    ]);
+
+    app.use((req, res, next) => {
+      if (protectedPages.has(req.path)) {
+        return requireAuthPage(req, res, next);
+      }
+
+      next();
+    });
+
+    app.get('/', (req, res) => {
+      res.sendFile(path.join(__dirname, '../frontend/login.html'));
+    });
+
+    app.get('/dashboard', (req, res) => {
+      res.sendFile(path.join(__dirname, '../frontend/dashboard.html'));
+    });
+
+    app.get('/task', (req, res) => {
+      res.sendFile(path.join(__dirname, '../frontend/task.html'));
+    });
+
+    app.use(express.static(path.join(__dirname, '../frontend')));
+
     app.use('/api/users',     require('./routes/users'));
+    app.use('/api/logout',    require('./routes/logout'));
     app.use('/api/subjects',  require('./routes/subjects'));
     app.use('/api/tasks',     require('./routes/tasks'));
     app.use('/api/taskitems', require('./routes/taskItem'));

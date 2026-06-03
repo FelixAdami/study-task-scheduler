@@ -13,7 +13,7 @@
   </head>
   <body>
 
-    <div class="row row-cols-1 row-cols-md-5 row-cols-lg-5 p-4">
+    <main class="row row-cols-1 row-cols-md-5 row-cols-lg-5 p-4 flex-grow-1">
 
       <div class="col">
         <div class="p-2 weekday-header" data-day="1">
@@ -55,29 +55,105 @@
         <div id="friday"></div>
       </div>
 
-    </div>
+    </main>
 
     <!-- single modal shared by all cards -->
     <div class="modal fade" id="taskModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="modalTitle">Task</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0">
+
+          <!-- breadcrumb-style header -->
+          <div class="modal-header border-bottom py-2 px-4 gap-2">
+            <span id="modalSubjectDot" style="width:9px;height:9px;border-radius:50%;background:#1D9E75;flex-shrink:0;display:inline-block;"></span>
+            <span id="modalSubjectCrumb" class="text-muted small fw-medium"></span>
+            <span class="text-muted small">/</span>
+            <span class="text-muted small" id="modalIdCrumb">TSK-42</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
           </div>
-          <div class="modal-body">
-            <p><strong>Subject:</strong> <span id="modalSubject"></span></p>
-            <p><strong>Due Date:</strong> <span id="modalDueDate"></span></p>
-            <p><strong>Priority:</strong> <span id="modalPriority"></span></p>
-            <p><strong>Status:</strong> <span id="modalCompleted"></span></p>
-            <hr>
-            <p><strong>Description:</strong></p>
-            <p id="modalDescription"></p>
-            <div id="modalImages" class="mt-2"></div>
+
+          <!-- two-column body -->
+          <div class="modal-body p-0 d-flex" style="min-height:360px;">
+
+            <!-- LEFT: title + description + note -->
+            <div class="flex-grow-1 p-4 border-end overflow-auto">
+              <h5 class="fw-medium mb-2" id="modalTitle" style="font-size:1.2rem;line-height:1.35;"></h5>
+
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <span id="modalStatusBadge"></span>
+                <span id="modalPriorityBadge"></span>
+              </div>
+
+              <p class="text-muted mb-1" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:500;">Description</p>
+              <p id="modalDescription" class="mb-4" style="font-size:.9rem;line-height:1.7;"></p>
+
+              <div id="modalNoteWrap">
+                <p class="text-muted mb-1" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:500;">Note</p>
+                <div class="ps-3 py-1" style="border-left:3px solid #1D9E75;">
+                  <p id="modalNote" class="mb-0" style="font-size:.875rem;line-height:1.6;"></p>
+                </div>
+              </div>
+
+              <div id="modalImages" class="mt-3"></div>
+            </div>
+
+            <!-- RIGHT: metadata -->
+            <div class="p-3" style="width:210px;flex-shrink:0;">
+              <p class="text-muted mb-3" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:500;">Details</p>
+
+              <div class="d-flex flex-column gap-0">
+
+                <div class="d-flex align-items-start gap-2 py-2 border-bottom">
+                  <i class="bi bi-calendar3 text-muted mt-1" style="font-size:.9rem;flex-shrink:0;"></i>
+                  <div>
+                    <div class="text-muted" style="font-size:.7rem;">Due date</div>
+                    <div class="fw-medium" id="modalDueDate" style="font-size:.8rem;"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 py-2 border-bottom">
+                  <i class="bi bi-calendar-event text-muted mt-1" style="font-size:.9rem;flex-shrink:0;"></i>
+                  <div>
+                    <div class="text-muted" style="font-size:.7rem;">Scheduled</div>
+                    <div class="fw-medium" id="modalDate" style="font-size:.8rem;"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 py-2 border-bottom">
+                  <i class="bi bi-flag text-muted mt-1" style="font-size:.9rem;flex-shrink:0;"></i>
+                  <div>
+                    <div class="text-muted" style="font-size:.7rem;">Priority</div>
+                    <div class="fw-medium" id="modalPriority" style="font-size:.8rem;"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 py-2 border-bottom">
+                  <i class="bi bi-clock text-muted mt-1" style="font-size:.9rem;flex-shrink:0;"></i>
+                  <div>
+                    <div class="text-muted" style="font-size:.7rem;">Time</div>
+                    <div class="fw-medium" id="modalPlanned" style="font-size:.8rem;"></div>
+                    <div class="text-muted" id="modalActual" style="font-size:.75rem;"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-2 py-2">
+                  <i class="bi bi-tag text-muted mt-1" style="font-size:.9rem;flex-shrink:0;"></i>
+                  <div>
+                    <div class="text-muted" style="font-size:.7rem;">Subject</div>
+                    <div class="d-flex align-items-center gap-1">
+                      <span id="modalSubjectDot2" style="width:8px;height:8px;border-radius:50%;background:#1D9E75;display:inline-block;flex-shrink:0;"></span>
+                      <span class="fw-medium" id="modalSubject" style="font-size:.8rem;"></span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+
+          <div class="modal-footer border-top py-2 px-4">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
           </div>
+
         </div>
       </div>
     </div>
@@ -87,6 +163,7 @@
     </script>
 
     <script src="/js/navbar.js"></script>
+    <script src="/js/footer.js"></script>
     <script src="js/TaskCard.js"></script>
     <script src="js/dashboardTaskItems.js"></script>
 

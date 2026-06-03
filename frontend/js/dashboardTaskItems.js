@@ -1,49 +1,74 @@
-const tasks = {
-  "1": {
-    title: "Math Homework",
-    subject: "Math",
-    description: "Solve exercises 1-20",
-    dueDate: "2026-05-10",
-    priority: "high",
-    completed: false,
-    images: ["https://via.placeholder.com/300"]
-  }};
 
 const userId = new URLSearchParams(window.location.search).get('userId');
 
+// code for popup
+function renderDashboard(cards) {
+  const days = {
+    monday: [], tuesday: [], wednesday: [], thursday: [], friday: []
+  };
 
-// code for popup logic
-document.addEventListener('click', (e) => {
-  const card = e.target.closest('.task-card');
-  if (!card) return;
-
-  const task = tasks[card.dataset.id];
-  if (!task) return;
-
-  document.getElementById('modalTitle').textContent = task.title;
-  document.getElementById('modalSubject').textContent = task.subject;
-  document.getElementById('modalDueDate').textContent = task.dueDate;
-  document.getElementById('modalPriority').textContent = task.priority;
-  document.getElementById('modalDescription').textContent = task.description;
-
-  document.getElementById('modalCompleted').textContent =
-    task.completed ? "Completed" : "Not completed";
-
-  const imgContainer = document.getElementById('modalImages');
-  imgContainer.innerHTML = "";
-
-  (task.images || []).forEach(src => {
-    const img = document.createElement('img');
-    img.src = src;
-    img.className = "img-fluid mb-2";
-    img.style.maxHeight = "200px";
-    imgContainer.appendChild(img);
+  cards.forEach(card => {
+    const day = new Date(card.date)
+      .toLocaleDateString('en-US', { weekday: 'long' })
+      .toLowerCase();
+    if (days[day] !== undefined) days[day].push(card);
   });
 
-  bootstrap.Modal.getOrCreateInstance(
-    document.getElementById('taskModal')
-  ).show();
-});
+  Object.keys(days).forEach(day => renderColumn(day, days[day]));
+
+  const map = {};
+  cards.forEach(card => map[card._id] = card);
+
+  document.querySelectorAll('.task-card').forEach(el => {
+    el.addEventListener('click', () => {
+      const t = map[el.dataset.id];
+      if (!t) return;
+
+      const fmt = m => m >= 60 ? `${Math.floor(m/60)}h ${m % 60 ? m % 60 + 'm' : ''}`.trim() : `${m} min`;
+      const fmtDate = d => d ? new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+
+      // header
+      const color = t.subjectColor || '#1D9E75';
+      document.getElementById('modalSubjectDot').style.background  = color;
+      document.getElementById('modalSubjectDot2').style.background = color;
+      document.getElementById('modalSubjectCrumb').textContent     = t.subjectName || '—';
+
+      // left panel
+      document.getElementById('modalTitle').textContent       = t.title       || 'Untitled';
+      document.getElementById('modalDescription').textContent = t.note        || '—';
+
+      const noteWrap = document.getElementById('modalNoteWrap');
+      if (noteWrap) noteWrap.style.display = 'none'; // note is already used as description
+
+      // status badge
+      document.getElementById('modalStatusBadge').innerHTML = t.completed
+        ? `<span class="badge rounded-pill text-bg-success d-inline-flex align-items-center gap-1"><i class="bi bi-check"></i> Completed</span>`
+        : `<span class="badge rounded-pill text-bg-secondary">Pending</span>`;
+
+      // priority badge
+      const pColors = {
+        high:   ['#FAECE7', '#712B13'],
+        medium: ['#FAEEDA', '#633806'],
+        low:    ['#EAF3DE', '#27500A'],
+      };
+      const [bg, fg] = pColors[t.priority?.toLowerCase()] || ['#F1EFE8', '#444441'];
+      document.getElementById('modalPriorityBadge').innerHTML =
+        `<span class="badge rounded-pill" style="background:${bg};color:${fg};">${t.priority || '—'} priority</span>`;
+
+      // right panel
+      document.getElementById('modalSubject').textContent  = t.subjectName    || '—';
+      document.getElementById('modalDueDate').textContent  = fmtDate(t.dueDate);
+      document.getElementById('modalDate').textContent     = fmtDate(t.date);
+      document.getElementById('modalPriority').textContent = t.priority       || '—';
+      document.getElementById('modalPlanned').textContent  = t.plannedMinutes ? fmt(t.plannedMinutes) + ' planned' : '—';
+      document.getElementById('modalActual').textContent   = t.actualMinutes  ? fmt(t.actualMinutes)  + ' actual'  : '';
+
+      bootstrap.Modal.getOrCreateInstance(
+        document.getElementById('taskModal')
+      ).show();
+    });
+  });
+}
 
 (function () {
   const today = new Date();
@@ -153,40 +178,40 @@ function renderColumn(dayName, cards) {
   col.innerHTML = cards.map(card => card.convertCardDataToHTML()).join('');
 }
 
-function renderDashboard(cards) {
-  const days = {
-    monday: [], tuesday: [], wednesday: [], thursday: [], friday: []
-  };
+// function renderDashboard(cards) {
+//   const days = {
+//     monday: [], tuesday: [], wednesday: [], thursday: [], friday: []
+//   };
 
-  cards.forEach(card => {
-    const day = new Date(card.date)
-      .toLocaleDateString('en-US', { weekday: 'long' })
-      .toLowerCase();
-    if (days[day] !== undefined) days[day].push(card);
-  });
+//   cards.forEach(card => {
+//     const day = new Date(card.date)
+//       .toLocaleDateString('en-US', { weekday: 'long' })
+//       .toLowerCase();
+//     if (days[day] !== undefined) days[day].push(card);
+//   });
 
-  Object.keys(days).forEach(day => renderColumn(day, days[day]));
+//   Object.keys(days).forEach(day => renderColumn(day, days[day]));
 
-  // attach modal click listeners
-  const map = {};
-  cards.forEach(card => map[card._id] = card);
+//   // attach modal click listeners
+//   const map = {};
+//   cards.forEach(card => map[card._id] = card);
 
-  document.querySelectorAll('.task-card').forEach(el => {
-    el.addEventListener('click', () => {
-      const card = map[el.dataset.id];
-      if (!card) return;
+//   document.querySelectorAll('.task-card').forEach(el => {
+//     el.addEventListener('click', () => {
+//       const card = map[el.dataset.id];
+//       if (!card) return;
 
-      document.getElementById('modalTitle').textContent       = card.title;
-      document.getElementById('modalSubject').textContent     = card.subjectName;
-      document.getElementById('modalDueDate').textContent     = card.dueDateLabel;
-      document.getElementById('modalPriority').textContent    = card.priority;
-      document.getElementById('modalCompleted').textContent   = card.completed ? 'Completed' : 'In progress';
-      document.getElementById('modalDescription').textContent = card.note;
+//       document.getElementById('modalTitle').textContent       = card.title;
+//       document.getElementById('modalSubject').textContent     = card.subjectName;
+//       document.getElementById('modalDueDate').textContent     = card.dueDateLabel;
+//       document.getElementById('modalPriority').textContent    = card.priority;
+//       document.getElementById('modalCompleted').textContent   = card.completed ? 'Completed' : 'In progress';
+//       document.getElementById('modalDescription').textContent = card.note;
 
-      new bootstrap.Modal(document.getElementById('taskModal')).show();
-    });
-  });
-}
+//       new bootstrap.Modal(document.getElementById('taskModal')).show();
+//     });
+//   });
+// }
 
 // trigger on page load
 async function init() {
