@@ -14,8 +14,5 @@ const taskItemSchema = new mongoose.Schema({
 
 module.exports = mongoose.model('TaskItem', taskItemSchema);
 
-async function loadTasksAndTaskItems(){
 
-
-}
 

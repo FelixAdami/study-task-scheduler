@@ -1,5 +1,5 @@
 const API_BASE = "/api/tasks";
-const TASK_ITEMS_API_BASE = "/api/task-items";
+const TASK_ITEMS_API_BASE = "/api/taskitems";
 
 let tasks = [];
 
