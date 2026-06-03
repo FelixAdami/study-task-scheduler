@@ -1,9 +1,13 @@
 const router = require('express').Router();
+const mongoose = require('mongoose');
 const Subject = require('../dbmodels/Subject');
+const { requireAuthApi } = require('../middleware/auth');
+
+router.use(requireAuthApi);
 
 // GET ALL SUBJECTS (for a user)
 router.get('/get', async (req, res) => {
-    const { userId } = req.query;
+    const userId = req.session.userId;
 
     try {
         const subjects = await Subject.find({ userId });
@@ -15,7 +19,8 @@ router.get('/get', async (req, res) => {
 
 // CREATE SUBJECT
 router.post('/create', async (req, res) => {
-    const { userId, name, description, image, color } = req.body;
+    const userId = req.session.userId;
+    const { name, description, image, color } = req.body;
 
     try {
         const subject = await Subject.create({ userId, name, description, image, color });
@@ -27,20 +32,17 @@ router.post('/create', async (req, res) => {
 
 // MODIFY SUBJECT
 router.put('/modify/:id', async (req, res) => {
+    const userId = req.session.userId;
     const { name, description, image, color } = req.body;
 
     try {
-        const subject = await Subject.findByIdAndUpdate(
-            req.params.id,
+        const subject = await Subject.findOneAndUpdate(
+            { _id: req.params.id, userId },
             { name, description, image, color },
             { new: true }
         );
 
         if (!subject) return res.status(404).json({ message: 'Subject not found' });
-        else{
-            await mongoose.model('Task').deleteMany({ subjectId: subject._id });
-            await mongoose.model('TaskItem').deleteMany({ subjectId: subject._id });
-        }
 
         res.json(subject);
     } catch (err) {
@@ -50,14 +52,15 @@ router.put('/modify/:id', async (req, res) => {
 
 // DELETE SUBJECT
 router.delete('/delete/:id', async (req, res) => {
+    const userId = req.session.userId;
     try {
-        const subject = await Subject.findByIdAndDelete(req.params.id);
+        const subject = await Subject.findOneAndDelete({ _id: req.params.id, userId });
 
         if (!subject) 
             return res.status(404).json({ message: 'Subject not found' });
         else{
-            await mongoose.model('Task').deleteMany({ userId: user._id });
-            await mongoose.model('TaskItem').deleteMany({ userId: user._id });
+            await mongoose.model('Task').deleteMany({ subjectId: subject._id, userId });
+            await mongoose.model('TaskItem').deleteMany({ subjectId: subject._id, userId });
             res.json({ message: 'Subject deleted' });
         }
     } catch (err) {

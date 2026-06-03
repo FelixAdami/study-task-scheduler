@@ -1,9 +1,14 @@
 const router = require('express').Router();
+const mongoose = require('mongoose');
 const Task = require('../dbmodels/Task');
+const { requireAuthApi } = require('../middleware/auth');
+
+router.use(requireAuthApi);
 
 // GET ALL TASKS (for a user, optionally filter by subjectId)
 router.get('/get', async (req, res) => {
-    const { userId, subjectId } = req.query;
+    const userId = req.session.userId;
+    const { subjectId } = req.query;
     try {
         const filter = { userId };
         if (subjectId) filter.subjectId = subjectId;
@@ -17,7 +22,8 @@ router.get('/get', async (req, res) => {
 
 // CREATE TASK
 router.post('/create', async (req, res) => {
-    const { userId, subjectId, title, description, images, dueDate, priority } = req.body;
+    const userId = req.session.userId;
+    const { subjectId, title, description, images, dueDate, priority } = req.body;
     try {
         const task = await Task.create({ userId, subjectId, title, description, images, dueDate, priority });
         res.status(201).json(task);
@@ -28,12 +34,17 @@ router.post('/create', async (req, res) => {
 
 // MODIFY TASK
 router.put('/modify/:id', async (req, res) => {
+    const userId = req.session.userId;
     const { title, description, images, dueDate, priority, completed } = req.body;
     try {
         const updates = { title, description, images, dueDate, priority, completed };
         if (completed) updates.completedAt = new Date();
 
-        const task = await Task.findByIdAndUpdate(req.params.id, updates, { new: true });
+        const task = await Task.findOneAndUpdate(
+            { _id: req.params.id, userId },
+            updates,
+            { new: true }
+        );
         if (!task) return res.status(404).json({ message: 'Task not found' });
         res.json(task);
     } catch (err) {
@@ -43,11 +54,12 @@ router.put('/modify/:id', async (req, res) => {
 
 // DELETE TASK
 router.delete('/delete/:id', async (req, res) => {
+    const userId = req.session.userId;
     try {
-        const task = await Task.findByIdAndDelete(req.params.id);
+        const task = await Task.findOneAndDelete({ _id: req.params.id, userId });
         if (!task) return res.status(404).json({ message: 'Task not found' });
         else{
-            await mongoose.model('TaskItem').deleteMany({ taskId: task._id });
+            await mongoose.model('TaskItem').deleteMany({ taskId: task._id, userId });
             res.json({ message: 'Task deleted' });
         }
     } catch (err) {
