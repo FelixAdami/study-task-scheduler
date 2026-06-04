@@ -58,9 +58,9 @@
     </main>
 
     <!-- single modal shared by all cards -->
-    <div class="modal fade" id="taskModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0">
+    <div class="modal fade task-modal" id="taskModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg task-modal-dialog">
+        <div class="modal-content border-0 task-modal-content">
 
           <!-- breadcrumb-style header -->
           <div class="modal-header border-bottom py-2 px-4 gap-2">
@@ -72,10 +72,10 @@
           </div>
 
           <!-- two-column body -->
-          <div class="modal-body p-0 d-flex" style="min-height:360px;">
+          <div class="modal-body p-0 d-flex task-modal-body">
 
             <!-- LEFT: title + description + note -->
-            <div class="flex-grow-1 p-4 border-end overflow-auto">
+            <div class="flex-grow-1 p-4 border-end overflow-auto task-modal-main">
               <h5 class="fw-medium mb-2" id="modalTitle" style="font-size:1.2rem;line-height:1.35;"></h5>
 
               <div class="d-flex align-items-center gap-2 mb-3">
@@ -97,7 +97,7 @@
             </div>
 
             <!-- RIGHT: metadata -->
-            <div class="p-3" style="width:210px;flex-shrink:0;">
+            <div class="p-3 task-modal-details">
               <p class="text-muted mb-3" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:500;">Details</p>
 
               <div class="d-flex flex-column gap-0">

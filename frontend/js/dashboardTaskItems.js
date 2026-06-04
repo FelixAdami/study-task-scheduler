@@ -1,20 +1,15 @@
+const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+let lastFocusedTaskCard = null;
 
-const userId = new URLSearchParams(window.location.search).get('userId');
-
-// code for popup
 function renderDashboard(cards) {
-  const days = {
-    monday: [], tuesday: [], wednesday: [], thursday: [], friday: []
-  };
+  const days = Object.fromEntries(WEEKDAYS.map(day => [day, []]));
 
   cards.forEach(card => {
-    const day = new Date(card.date)
-      .toLocaleDateString('en-US', { weekday: 'long' })
-      .toLowerCase();
-    if (days[day] !== undefined) days[day].push(card);
+    const day = getWeekdayKey(card.date);
+    if (days[day]) days[day].push(card);
   });
 
-  Object.keys(days).forEach(day => renderColumn(day, days[day]));
+  WEEKDAYS.forEach(day => renderColumn(day, days[day]));
 
   const map = {};
   cards.forEach(card => map[card._id] = card);
@@ -24,28 +19,23 @@ function renderDashboard(cards) {
       const t = map[el.dataset.id];
       if (!t) return;
 
-      const fmt = m => m >= 60 ? `${Math.floor(m/60)}h ${m % 60 ? m % 60 + 'm' : ''}`.trim() : `${m} min`;
-      const fmtDate = d => d ? new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+      lastFocusedTaskCard = el;
 
-      // header
       const color = t.subjectColor || '#1D9E75';
       document.getElementById('modalSubjectDot').style.background  = color;
       document.getElementById('modalSubjectDot2').style.background = color;
       document.getElementById('modalSubjectCrumb').textContent     = t.subjectName || '—';
 
-      // left panel
       document.getElementById('modalTitle').textContent       = t.title       || 'Untitled';
       document.getElementById('modalDescription').textContent = t.note        || '—';
 
       const noteWrap = document.getElementById('modalNoteWrap');
-      if (noteWrap) noteWrap.style.display = 'none'; // note is already used as description
+      if (noteWrap) noteWrap.style.display = 'none';
 
-      // status badge
       document.getElementById('modalStatusBadge').innerHTML = t.completed
         ? `<span class="badge rounded-pill text-bg-success d-inline-flex align-items-center gap-1"><i class="bi bi-check"></i> Completed</span>`
         : `<span class="badge rounded-pill text-bg-secondary">Pending</span>`;
 
-      // priority badge
       const pColors = {
         high:   ['#FAECE7', '#712B13'],
         medium: ['#FAEEDA', '#633806'],
@@ -55,18 +45,40 @@ function renderDashboard(cards) {
       document.getElementById('modalPriorityBadge').innerHTML =
         `<span class="badge rounded-pill" style="background:${bg};color:${fg};">${t.priority || '—'} priority</span>`;
 
-      // right panel
       document.getElementById('modalSubject').textContent  = t.subjectName    || '—';
-      document.getElementById('modalDueDate').textContent  = fmtDate(t.dueDate);
-      document.getElementById('modalDate').textContent     = fmtDate(t.date);
+      document.getElementById('modalDueDate').textContent  = formatDate(t.dueDate);
+      document.getElementById('modalDate').textContent     = formatDate(t.date);
       document.getElementById('modalPriority').textContent = t.priority       || '—';
-      document.getElementById('modalPlanned').textContent  = t.plannedMinutes ? fmt(t.plannedMinutes) + ' planned' : '—';
-      document.getElementById('modalActual').textContent   = t.actualMinutes  ? fmt(t.actualMinutes)  + ' actual'  : '';
+      document.getElementById('modalPlanned').textContent  = t.plannedMinutes ? `${formatMinutes(t.plannedMinutes)} planned` : '—';
+      document.getElementById('modalActual').textContent   = t.actualMinutes  ? `${formatMinutes(t.actualMinutes)} actual`  : '';
 
       bootstrap.Modal.getOrCreateInstance(
         document.getElementById('taskModal')
       ).show();
     });
+
+    el.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      el.click();
+    });
+  });
+}
+
+function setupModalFocusHandling() {
+  const taskModal = document.getElementById('taskModal');
+  if (!taskModal) return;
+
+  taskModal.addEventListener('hide.bs.modal', () => {
+    if (taskModal.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  });
+
+  taskModal.addEventListener('hidden.bs.modal', () => {
+    if (lastFocusedTaskCard?.isConnected) {
+      lastFocusedTaskCard.focus();
+    }
   });
 }
 
@@ -85,21 +97,13 @@ function renderDashboard(cards) {
     const date = new Date(monday);
     date.setDate(monday.getDate() + dayOffset);
 
-    // Fill in the date label
     el.querySelector('.day-date').textContent = fmt.format(date);
 
-    // Highlight today
     if (date.toDateString() === today.toDateString()) {
       el.classList.add('today');
     }
   });
 })();
-
-//-----------------------------------------
-// Load the data for the dashboard
-//-----------------------------------------
-
-// js/dashboardTaskItems.js
 
 function getCurrentWeekRange() {
   const today  = new Date();
@@ -115,6 +119,12 @@ function getCurrentWeekRange() {
   return { monday, sunday };
 }
 
+function getWeekdayKey(date) {
+  return new Date(date)
+    .toLocaleDateString('en-US', { weekday: 'long' })
+    .toLowerCase();
+}
+
 function filterCurrentWeek(taskItems) {
   const { monday, sunday } = getCurrentWeekRange();
   return taskItems.filter(item => {
@@ -125,20 +135,39 @@ function filterCurrentWeek(taskItems) {
 
 function buildTaskMap(tasks) {
   const map = {};
-  tasks.forEach(t => map[t._id.toString()] = t);
+  tasks.forEach(task => {
+    if (task._id) map[task._id.toString()] = task;
+  });
   return map;
 }
 
-// get?userId=6a08c89ec9e338a99f3d34cc
+function formatMinutes(minutes) {
+  if (minutes >= 60) {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    return `${hours}h ${remainingMinutes ? `${remainingMinutes}m` : ''}`.trim();
+  }
+
+  return `${minutes} min`;
+}
+
+function formatDate(date) {
+  if (!date) return '—';
+  return new Date(date).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
 async function loadTaskItemsFromUser() {
-  const res = await fetch(`/api/taskitems/get?userId=${userId}`);
-  console.log(userId);
+  const res = await fetch('/api/taskitems/get');
   if (!res.ok) throw new Error('Failed to load task items');
   return res.json();
 }
 
 async function loadTasksFromUser() {
-  const res = await fetch(`/api/tasks/get?userId=${userId}`);
+  const res = await fetch('/api/tasks/get');
   if (!res.ok) throw new Error('Failed to load tasks');
   return res.json();
 }
@@ -147,21 +176,11 @@ async function createListOfTaskCards() {
   const taskItems = await loadTaskItemsFromUser();
   const tasks     = await loadTasksFromUser();
 
-  console.log('taskItems count:', taskItems.length);
-  console.log('tasks count:', tasks.length);
-  console.log('first taskItem:', taskItems[0]);
-  console.log('first task:', tasks[0]);
-
   const taskMap  = buildTaskMap(tasks);
   const thisWeek = filterCurrentWeek(taskItems);
 
-  console.log('thisWeek count:', thisWeek.length);
-  console.log('taskMap keys:', Object.keys(taskMap));
-  console.log('looking up:', thisWeek[0]?.taskId);
-
   return thisWeek.map(item => {
     const task = taskMap[item.taskId?.toString()];
-    console.log('task found:', task);
     return new TaskCard(task, item);
   });
 }
@@ -178,53 +197,14 @@ function renderColumn(dayName, cards) {
   col.innerHTML = cards.map(card => card.convertCardDataToHTML()).join('');
 }
 
-// function renderDashboard(cards) {
-//   const days = {
-//     monday: [], tuesday: [], wednesday: [], thursday: [], friday: []
-//   };
-
-//   cards.forEach(card => {
-//     const day = new Date(card.date)
-//       .toLocaleDateString('en-US', { weekday: 'long' })
-//       .toLowerCase();
-//     if (days[day] !== undefined) days[day].push(card);
-//   });
-
-//   Object.keys(days).forEach(day => renderColumn(day, days[day]));
-
-//   // attach modal click listeners
-//   const map = {};
-//   cards.forEach(card => map[card._id] = card);
-
-//   document.querySelectorAll('.task-card').forEach(el => {
-//     el.addEventListener('click', () => {
-//       const card = map[el.dataset.id];
-//       if (!card) return;
-
-//       document.getElementById('modalTitle').textContent       = card.title;
-//       document.getElementById('modalSubject').textContent     = card.subjectName;
-//       document.getElementById('modalDueDate').textContent     = card.dueDateLabel;
-//       document.getElementById('modalPriority').textContent    = card.priority;
-//       document.getElementById('modalCompleted').textContent   = card.completed ? 'Completed' : 'In progress';
-//       document.getElementById('modalDescription').textContent = card.note;
-
-//       new bootstrap.Modal(document.getElementById('taskModal')).show();
-//     });
-//   });
-// }
-
-// trigger on page load
 async function init() {
   try {
-    console.log("Test1");
+    setupModalFocusHandling();
     const cards = await createListOfTaskCards();
-    console.log("Test2");
     renderDashboard(cards);
-    console.log("Test3");
   } catch (err) {
     console.error('Dashboard failed to load', err);
   }
 }
 
 init();
-

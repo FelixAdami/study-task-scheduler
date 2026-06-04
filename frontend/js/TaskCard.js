@@ -1,18 +1,17 @@
 class TaskCard {
   constructor(task, taskItem) {
     this._id            = taskItem._id;
+    this.taskId         = taskItem.taskId;
     this.date           = taskItem.date;
     this.plannedMinutes = taskItem.plannedMinutes || 0;
     this.actualMinutes  = taskItem.actualMinutes  || 0;
     this.completed      = taskItem.completed      || false;
     this.note           = taskItem.note           || '';
 
-    // task fields
     this.title    = task?.title    || 'Untitled';
     this.priority = task?.priority || '—';
     this.dueDate  = task?.dueDate  || null;
 
-    // subject — read from populated subjectId object
     const subject        = taskItem.subjectId;
     this.subjectName     = subject?.name  || task?.subjectName  || 'No subject';
     this.subjectColor    = subject?.color || task?.color        || '#1D9E75';
@@ -48,17 +47,20 @@ class TaskCard {
   convertCardDataToHTML() {
     const accent = this.subjectColor;
     const bg     = this.subjectColor + '22';
+    const subjectName = TaskCard.escapeHTML(this.subjectName);
+    const title = TaskCard.escapeHTML(this.title);
+    const note = TaskCard.escapeHTML(this.note);
 
     return `
-      <div class="task-card m-2" data-id="${this._id}" data-task-id="${this.taskId}" style="--accent:${accent}; cursor:pointer;">
+      <div class="task-card m-2" role="button" tabindex="0" data-id="${this._id}" data-task-id="${this.taskId}" style="--accent:${accent}; cursor:pointer;">
         <div style="margin-bottom:10px;">
           <span class="subject-pill" style="background:${bg}; color:${accent};">
             <span class="subject-dot" style="background:${accent};"></span>
-            ${this.subjectName}
+            ${subjectName}
           </span>
         </div>
-        <p style="font-size:15px; font-weight:500; margin:0 0 4px;">${this.title}</p>
-        <p style="font-size:13px; color:#666; margin:0 0 14px;">${this.note}</p>
+        <p style="font-size:15px; font-weight:500; margin:0 0 4px;">${title}</p>
+        <p style="font-size:13px; color:#666; margin:0 0 14px;">${note}</p>
         <div style="display:flex; gap:16px; margin-bottom:14px;">
           <div class="meta-row"><i class="ti ti-calendar-due"></i> ${this.dueDateLabel}</div>
           <div class="meta-row"><i class="ti ti-clock"></i> ${this.goalLabel}</div>
@@ -72,5 +74,14 @@ class TaskCard {
         </div>
       </div>
     `;
+  }
+
+  static escapeHTML(value) {
+    return String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
   }
 }

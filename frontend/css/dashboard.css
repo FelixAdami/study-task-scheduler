@@ -39,6 +39,45 @@
 .under { color: #0F6E56; background: #E1F5EE; }
 .on-track { color: #185FA5; background: #E6F1FB; }
 
+html {
+  overflow-y: scroll;
+}
+
+body.modal-open {
+  padding-right: 0 !important;
+}
+
+.modal {
+  padding-right: 0 !important;
+}
+
+.task-modal.show {
+  display: grid !important;
+  padding: 16px !important;
+  place-items: center;
+}
+
+.task-modal-dialog {
+  height: auto;
+  margin: 0 !important;
+  max-width: none;
+  min-height: 0;
+  width: min(820px, 100%);
+}
+
+.task-modal-content {
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+
+.task-modal-body {
+  min-height: 360px;
+}
+
+.task-modal-details {
+  flex-shrink: 0;
+  width: 210px;
+}
 
 .weekday-header {
   background: var(--bs-body-bg, #f8f9fa);
@@ -82,5 +121,55 @@
     transform-origin: top left;
     width: 122%; 
     margin-bottom: -12px !important;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 1199.98px) {
+  .task-modal-content {
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .task-modal.show {
+    padding: 10px !important;
+  }
+
+  .task-modal-content {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .task-modal .modal-header,
+  .task-modal .modal-footer {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .task-modal-body {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .task-modal-main {
+    border-bottom: 1px solid var(--bs-border-color);
+    border-right: 0 !important;
+    flex: 0 0 auto;
+    overflow: visible !important;
+    padding: 1rem !important;
+  }
+
+  .task-modal-details {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .task-modal #modalTitle {
+    font-size: 1rem !important;
+  }
+
+  .task-modal #modalDescription {
+    font-size: .85rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 1rem !important;
   }
 }
