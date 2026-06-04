@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const TsItem = require('../dbmodels/TaskItem');
+const Task = require('../dbmodels/Task');
 const { requireAuthApi } = require('../middleware/auth');
 
 router.use(requireAuthApi);
@@ -26,9 +27,24 @@ router.get('/get', async (req, res) => {
 // CREATE TASK ITEM
 router.post('/create', async (req, res) => {
     const userId = req.session.userId;
-    const {taskId, subjectId, date, plannedMinutes, note } = req.body;
+    const { taskId, date, plannedMinutes, note } = req.body;
+
     try {
-        const taskItem = await TsItem.create({ userId, taskId, subjectId, date, plannedMinutes, note });
+        const task = await Task.findOne({ _id: taskId, userId });
+
+        if (!task) {
+            return res.status(404).json({ message: 'Task not found' });
+        }
+
+        const taskItem = await TsItem.create({
+            userId,
+            taskId,
+            subjectId: task.subjectId,
+            date,
+            plannedMinutes,
+            note
+        });
+
         res.status(201).json(taskItem);
     } catch (err) {
         res.status(500).json({ message: 'Server error', error: err.message });
