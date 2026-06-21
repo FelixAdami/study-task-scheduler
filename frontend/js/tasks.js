@@ -1,5 +1,5 @@
 const API_BASE = "http://localhost:3000/api/tasks";
-const TASK_ITEMS_API_BASE = "http://localhost:3000/api/task-items";
+const TASK_ITEMS_API_BASE = "http://localhost:3000/api/taskitems";
 
 // State
 let tasks = [];
@@ -40,7 +40,7 @@ async function loadTasks() {
 
   const [tasksRes, taskItemsRes] = await Promise.all([
     fetch(`${API_BASE}/get?userId=${userId}`),
-    fetch(`${TASK_ITEMS_API_BASE}/get?userId=${userId}`)
+    fetch(`${TASK_ITEMS_API_BASE}/get?userId=${userId}`),
   ]);
 
   tasks = await tasksRes.json();
@@ -68,7 +68,7 @@ async function submitTask(e) {
     description: taskDescription.value.trim(),
     subjectId: taskSubject.value || undefined,
     dueDate: taskDueDate.value || undefined,
-    priority: taskPriority.value
+    priority: taskPriority.value,
   };
 
   if (!data.title) return alert("Title required");
@@ -76,7 +76,7 @@ async function submitTask(e) {
   await fetch(`${API_BASE}/create`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 
   resetForm();
@@ -88,36 +88,7 @@ function resetForm() {
   taskId.value = "";
 }
 
-/* ================= TASK ITEM FORM ================= */
-function initTaskItemForm() {
-  const form = document.getElementById("taskItemForm");
-  if (!form) return;
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const taskSelect = taskItemTask;
-    const date = taskItemDate.value;
-
-    const selectedOption =
-      taskSelect.options[taskSelect.selectedIndex];
-
-    const taskId = taskSelect.value;
-    const subjectId = selectedOption.dataset.subjectId || null;
-
-    if (!taskId || !date)
-      return alert("Select task + date");
-
-    await fetch(`${TASK_ITEMS_API_BASE}/create`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ taskId, subjectId, date })
-    });
-
-    form.reset();
-    loadTasks(); // 🔥 wichtig für Progress
-  });
-}
 
 /* ================= RENDER ================= */
 function renderTasks() {
@@ -127,7 +98,7 @@ function renderTasks() {
 
   if (filterSubject.value)
     filtered = filtered.filter(
-      (t) => String(t.subjectId) === filterSubject.value
+      (t) => String(t.subjectId) === filterSubject.value,
     );
 
   if (filterStatus.value === "open")
@@ -137,9 +108,7 @@ function renderTasks() {
     filtered = filtered.filter((t) => t.completed);
 
   if (filterPriority.value)
-    filtered = filtered.filter(
-      (t) => t.priority === filterPriority.value
-    );
+    filtered = filtered.filter((t) => t.priority === filterPriority.value);
 
   filtered.forEach((task) => {
     const time = getTaskTimeSummary(task._id);
@@ -187,54 +156,25 @@ function renderTasks() {
   });
 }
 
-/* ================= DROPDOWN ================= */
-function renderTaskItemDropdown() {
-  if (!taskItemTask) return;
 
-  taskItemTask.innerHTML =
-    '<option value="">Select task</option>';
-
-  tasks.forEach((task) => {
-    const option = document.createElement("option");
-
-    option.value = task._id;
-    option.textContent = task.title;
-    option.dataset.subjectId = task.subjectId || "";
-
-    taskItemTask.appendChild(option);
-  });
-}
 
 /* ================= HELPERS ================= */
 function formatDate(date) {
-  return date
-    ? new Date(date).toLocaleDateString()
-    : "No date";
+  return date ? new Date(date).toLocaleDateString() : "No date";
 }
 
 function renderImages(images = []) {
   return images
-    .map(
-      (img) =>
-        `<img src="${img}" style="max-width:80px;margin:2px">`
-    )
+    .map((img) => `<img src="${img}" style="max-width:80px;margin:2px">`)
     .join("");
 }
 
 function getTaskTimeSummary(taskId) {
-  const items = taskItems.filter(
-    (i) => String(i.taskId) === String(taskId)
-  );
+  const items = taskItems.filter((i) => String(i.taskId) === String(taskId));
 
-  const planned = items.reduce(
-    (sum, i) => sum + (i.plannedMinutes || 0),
-    0
-  );
+  const planned = items.reduce((sum, i) => sum + (i.plannedMinutes || 0), 0);
 
-  const actual = items.reduce(
-    (sum, i) => sum + (i.actualMinutes || 0),
-    0
-  );
+  const actual = items.reduce((sum, i) => sum + (i.actualMinutes || 0), 0);
 
   const progress = planned
     ? Math.min(100, Math.round((actual / planned) * 100))
@@ -247,16 +187,14 @@ function formatMinutes(m = 0) {
   if (!m) return "0m";
 
   return m >= 60
-    ? `${Math.floor(m / 60)}h ${
-        m % 60 ? m % 60 + "m" : ""
-      }`
+    ? `${Math.floor(m / 60)}h ${m % 60 ? (m % 60) + "m" : ""}`
     : `${m}m`;
 }
 
 /* ================= ACTIONS ================= */
 async function deleteTask(id) {
   await fetch(`${API_BASE}/delete/${id}`, {
-    method: "DELETE"
+    method: "DELETE",
   });
   loadTasks();
 }
@@ -265,7 +203,7 @@ async function toggleDone(id, completed) {
   await fetch(`${API_BASE}/modify/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ completed })
+    body: JSON.stringify({ completed }),
   });
 
   loadTasks();
@@ -273,12 +211,9 @@ async function toggleDone(id, completed) {
 
 /* ================= FILTER ================= */
 function initFilters() {
-  ["filterSubject", "filterStatus", "filterPriority"]
-    .forEach((id) => {
-      document
-        .getElementById(id)
-        .addEventListener("change", renderTasks);
-    });
+  ["filterSubject", "filterStatus", "filterPriority"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", renderTasks);
+  });
 }
 
 async function loadTaskItems() {
@@ -312,39 +247,78 @@ function initTaskItemForm() {
   const form = document.getElementById("taskItemForm");
   if (!form) return;
 
+  const completedInput = document.getElementById("taskItemCompleted");
+  const completedAtInput = document.getElementById("taskItemCompletedAt");
+
+  completedInput.addEventListener("change", function () {
+    if (completedInput.checked) {
+      completedAtInput.value = new Date().toISOString().slice(0, 16);
+    } else {
+      completedAtInput.value = "";
+    }
+  });
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const taskSelect = document.getElementById("taskItemTask");
     const dateInput = document.getElementById("taskItemDate");
+    const plannedInput = document.getElementById("taskItemPlannedMinutes");
+    const actualInput = document.getElementById("taskItemActualMinutes");
+    const noteInput = document.getElementById("taskItemNote");
 
     const selectedOption = taskSelect.options[taskSelect.selectedIndex];
 
     const taskId = taskSelect.value;
-    const subjectId = selectedOption.dataset.subjectId || null;
+    const subjectId = selectedOption?.dataset?.subjectId || null;
+
     const date = dateInput.value;
+    const plannedMinutes = Number(plannedInput.value) || 0;
+    const actualMinutes = Number(actualInput.value) || 0;
+
+    const completed = completedInput.checked;
+    const completedAt = completed ? completedAtInput.value : null;
+
+    const note = noteInput.value.trim();
 
     if (!taskId || !date) {
       alert("Please select a task and date.");
       return;
     }
 
-    await fetch(`${TASK_ITEMS_API_BASE}/create`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({
-        taskId,
-        subjectId,
-        date,
-      }),
-    });
+    try {
+      const response = await fetch(`${TASK_ITEMS_API_BASE}/create`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          taskId,
+          subjectId,
+          date,
+          plannedMinutes,
+          actualMinutes,
+          completed,
+          completedAt,
+          note,
+        }),
+      });
 
-    form.reset();
-    await loadTaskItems();
-    alert("Task item created.");
+      if (!response.ok) {
+        throw new Error("Failed to create task item");
+      }
+
+      form.reset();
+      completedAtInput.value = "";
+
+      await loadTasks();
+
+      alert("Task item created successfully.");
+    } catch (error) {
+      console.error(error);
+      alert("Error creating task item.");
+    }
   });
 }
 
@@ -360,7 +334,7 @@ function renderTaskItems() {
   }
 
   taskItems.forEach((item) => {
-    const task = tasks.find((t) => t._id === item.taskId);
+    const task = tasks.find((t) => String(t._id) === String(item.taskId));
     const taskTitle = task ? task.title : "Unknown task";
 
     list.innerHTML += `
@@ -381,16 +355,16 @@ function renderTaskItems() {
             />
 
             <button
-              class="btn btn-sm btn-clean-primary"
-              onclick="saveActualMinutes('${item._id}')">
-              Save Time
-            </button>
+  class="btn btn-sm btn-clean-primary"
+  onclick="saveActualMinutes('${item._id}')">
+  Save Actual Minutes
+</button>
 
-            <button
-              class="btn btn-sm btn-clean-primary"
-              onclick="markTaskItemDone('${item._id}')">
-              Mark Done
-            </button>
+<button
+  class="btn btn-sm btn-clean-primary"
+  onclick="saveActualMinutesAndComplete('${item._id}')">
+  Save & Complete
+</button>
           </div>
         </div>
       </div>
@@ -398,9 +372,29 @@ function renderTaskItems() {
   });
 }
 
+async function saveActualMinutesAndComplete(id) {
+  const input = document.getElementById(`minutes-${id}`);
+  const actualMinutes = Number(input.value) || 0;
+
+  await fetch(`${TASK_ITEMS_API_BASE}/modify/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({
+      actualMinutes,
+      completed: true,
+    }),
+  });
+
+  await loadTasks();
+  await loadTaskItems();
+}
+
 async function saveActualMinutes(id) {
   const input = document.getElementById(`minutes-${id}`);
-  const actualMinutes = Number(input.value);
+  const actualMinutes = Number(input.value) || 0;
 
   await fetch(`${TASK_ITEMS_API_BASE}/modify/${id}`, {
     method: "PUT",
@@ -413,6 +407,7 @@ async function saveActualMinutes(id) {
     }),
   });
 
+  await loadTasks();
   await loadTaskItems();
 }
 
