@@ -15,11 +15,11 @@ router.get('/get', async (req, res) => {
         if (taskId) filter.taskId = taskId;
 
         const taskItems = await TsItem.find(filter)
-        // load color and subjectname from subject
-        .populate('subjectId', 'name color');
+            // load color and subjectname from subject
+            .populate('subjectId', 'name color');
         res.json(taskItems);
     } catch (err) {
-        
+
         res.status(500).json({ message: 'Server error', error: err.message });
     }
 });
@@ -27,7 +27,7 @@ router.get('/get', async (req, res) => {
 // CREATE TASK ITEM
 router.post('/create', async (req, res) => {
     const userId = req.session.userId;
-    const { taskId, date, plannedMinutes, note } = req.body;
+    const { taskId, date, plannedMinutes, actualMinutes, completed, completedAt, note } = req.body;
 
     try {
         const task = await Task.findOne({ _id: taskId, userId });
@@ -41,8 +41,13 @@ router.post('/create', async (req, res) => {
             taskId,
             subjectId: task.subjectId,
             date,
-            plannedMinutes,
-            note
+            plannedMinutes: Number(plannedMinutes) || 0,
+            actualMinutes: Number(actualMinutes) || 0,
+            completed: completed === true,
+            completedAt: completed === true
+                ? (completedAt ? new Date(completedAt) : new Date())
+                : null,
+            note: note || ""
         });
 
         res.status(201).json(taskItem);
@@ -61,7 +66,7 @@ router.put('/modify/:id', async (req, res) => {
 
         if (date !== undefined) updates.date = date;
         if (plannedMinutes !== undefined) updates.plannedMinutes = plannedMinutes;
-        if (actualMinutes !== undefined) updates.actualMinutes = actualMinutes;
+        if (actualMinutes !== undefined) updates.actualMinutes = Number(actualMinutes) || 0;
         if (note !== undefined) updates.note = note;
 
         if (completed !== undefined) {
@@ -69,8 +74,8 @@ router.put('/modify/:id', async (req, res) => {
             updates.completedAt = completed ? new Date() : null;
         }
 
-        const taskItem = await TsItem.findByIdAndUpdate(
-            req.params.id,
+        const taskItem = await TsItem.findOneAndUpdate(
+            { _id: req.params.id, userId: req.session.userId },
             updates,
             { new: true }
         );
@@ -88,7 +93,8 @@ router.put('/modify/:id', async (req, res) => {
 // DELETE TASK ITEM
 router.delete('/delete/:id', async (req, res) => {
     const userId = req.session.userId;
-    try {const taskItem = await TsItem.findOneAndDelete({ _id: req.params.id, userId });
+    try {
+        const taskItem = await TsItem.findOneAndDelete({ _id: req.params.id, userId });
         if (!taskItem) return res.status(404).json({ message: 'Task item not found' });
         res.json({ message: 'Task item deleted' });
     } catch (err) {
