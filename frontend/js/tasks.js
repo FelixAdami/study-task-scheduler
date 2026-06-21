@@ -1,5 +1,5 @@
-const API_BASE = "/api/tasks";
-const TASK_ITEMS_API_BASE = "/api/taskitems";
+const API_BASE = "http://localhost:3000/api/tasks";
+const TASK_ITEMS_API_BASE = "http://localhost:3000/api/task-items";
 
 // State
 let tasks = [];
@@ -30,6 +30,7 @@ async function initTasks() {
   initTaskItemForm();
 
   await loadTasks();
+  await loadTaskItems();
 }
 
 /* ================= LOAD ================= */
@@ -280,5 +281,154 @@ function initFilters() {
     });
 }
 
+async function loadTaskItems() {
+  const userId = getUserId();
+  if (!userId) return;
+
+  const res = await fetch(`${TASK_ITEMS_API_BASE}/get?userId=${userId}`, {
+    credentials: "include",
+  });
+
+  taskItems = await res.json();
+  renderTaskItems();
+}
+
+function renderTaskItemDropdown() {
+  const select = document.getElementById("taskItemTask");
+  if (!select) return;
+
+  select.innerHTML = '<option value="">Select task</option>';
+
+  tasks.forEach((task) => {
+    const option = document.createElement("option");
+    option.value = task._id;
+    option.textContent = task.title;
+    option.dataset.subjectId = task.subjectId || "";
+    select.appendChild(option);
+  });
+}
+
+function initTaskItemForm() {
+  const form = document.getElementById("taskItemForm");
+  if (!form) return;
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const taskSelect = document.getElementById("taskItemTask");
+    const dateInput = document.getElementById("taskItemDate");
+
+    const selectedOption = taskSelect.options[taskSelect.selectedIndex];
+
+    const taskId = taskSelect.value;
+    const subjectId = selectedOption.dataset.subjectId || null;
+    const date = dateInput.value;
+
+    if (!taskId || !date) {
+      alert("Please select a task and date.");
+      return;
+    }
+
+    await fetch(`${TASK_ITEMS_API_BASE}/create`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        taskId,
+        subjectId,
+        date,
+      }),
+    });
+
+    form.reset();
+    await loadTaskItems();
+    alert("Task item created.");
+  });
+}
+
+function renderTaskItems() {
+  const list = document.getElementById("taskItemList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  if (taskItems.length === 0) {
+    list.innerHTML = "<p class='text-muted'>No task items yet.</p>";
+    return;
+  }
+
+  taskItems.forEach((item) => {
+    const task = tasks.find((t) => t._id === item.taskId);
+    const taskTitle = task ? task.title : "Unknown task";
+
+    list.innerHTML += `
+      <div class="card mb-2">
+        <div class="card-body">
+          <strong>${taskTitle}</strong><br>
+          <small>Date: ${formatDate(item.date)}</small><br>
+          <small>Status: ${item.completed ? "Completed" : "Open"}</small>
+
+          <div class="mt-3">
+            <label class="form-label">Actual minutes</label>
+            <input
+              type="number"
+              class="form-control mb-2"
+              id="minutes-${item._id}"
+              value="${item.actualMinutes || 0}"
+              min="0"
+            />
+
+            <button
+              class="btn btn-sm btn-clean-primary"
+              onclick="saveActualMinutes('${item._id}')">
+              Save Time
+            </button>
+
+            <button
+              class="btn btn-sm btn-clean-primary"
+              onclick="markTaskItemDone('${item._id}')">
+              Mark Done
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+async function saveActualMinutes(id) {
+  const input = document.getElementById(`minutes-${id}`);
+  const actualMinutes = Number(input.value);
+
+  await fetch(`${TASK_ITEMS_API_BASE}/modify/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({
+      actualMinutes,
+    }),
+  });
+
+  await loadTaskItems();
+}
+
+async function markTaskItemDone(id) {
+  await fetch(`${TASK_ITEMS_API_BASE}/modify/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({
+      completed: true,
+    }),
+  });
+
+  await loadTaskItems();
+}
 /* ================= EXPORT ================= */
 window.initTasks = initTasks;

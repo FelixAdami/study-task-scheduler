@@ -52,19 +52,33 @@ router.post('/create', async (req, res) => {
 });
 
 // MODIFY TASK ITEM
+// MODIFY TASK ITEM
 router.put('/modify/:id', async (req, res) => {
-    const userId = req.session.userId;
     const { date, plannedMinutes, actualMinutes, completed, note } = req.body;
-    try {
-        const updates = { date, plannedMinutes, actualMinutes, completed, note };
-        if (completed) updates.completedAt = new Date();
 
-        const taskItem = await TsItem.findOneAndUpdate(
-            { _id: req.params.id, userId },
+    try {
+        const updates = {};
+
+        if (date !== undefined) updates.date = date;
+        if (plannedMinutes !== undefined) updates.plannedMinutes = plannedMinutes;
+        if (actualMinutes !== undefined) updates.actualMinutes = actualMinutes;
+        if (note !== undefined) updates.note = note;
+
+        if (completed !== undefined) {
+            updates.completed = completed;
+            updates.completedAt = completed ? new Date() : null;
+        }
+
+        const taskItem = await TsItem.findByIdAndUpdate(
+            req.params.id,
             updates,
             { new: true }
         );
-        if (!taskItem) return res.status(404).json({ message: 'Task item not found' });
+
+        if (!taskItem) {
+            return res.status(404).json({ message: 'Task item not found' });
+        }
+
         res.json(taskItem);
     } catch (err) {
         res.status(500).json({ message: 'Server error', error: err.message });
