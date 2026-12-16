@@ -1,4 +1,5 @@
 require('dotenv').config();
+
 if (!globalThis.crypto) {
   globalThis.crypto = require('node:crypto').webcrypto;
 }
@@ -27,11 +28,19 @@ app.use(cors({
 
 async function startServer() {
   try {
+    if (!process.env.MONGODB_URI) {
+      throw new Error('MONGODB_URI is not configured.');
+    }
+
+    if (!process.env.SESSION_SECRET) {
+      throw new Error('SESSION_SECRET is not configured.');
+    }
+
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('Connected to MongoDB Atlas');
 
     app.use(session({
-      secret: process.env.SESSION_SECRET || 'dev_secret',
+      secret: process.env.SESSION_SECRET,
       resave: false,
       saveUninitialized: false,
       store: MongoStore.create({
