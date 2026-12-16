@@ -8,8 +8,6 @@
 
 A full-stack web application that helps students organize their subjects, manage assignments and track their study progress.
 
-Developed as a team project for the Web Engineering course at the Free University of Bozen-Bolzano (unibz), academic year 2025/2026.
-
 ## Features
 
 - User registration and session-based authentication
@@ -85,5 +83,3 @@ Keep your `.env` file private. The application is configured for local developme
 - [Felix Adami](https://github.com/FelixAdami)
 - Felix Hinteregger
 - Florian Wierer
-
-This project was developed for educational purposes.
